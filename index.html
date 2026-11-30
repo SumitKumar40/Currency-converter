@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert between more than 150 currencies using daily exchange rates.">
+  <title>Currency Converter</title>
+
+  <!-- Apply the saved theme before the first paint so the page doesn't flash. -->
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('converter-theme'); } catch (e) {}
+      if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Fonts load in the background, so the page works straight away without them. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Instrument+Sans:wght@400..600&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <h1>Currency Converter</h1>
+      <button class="text-button" id="theme-toggle" type="button">Dark mode</button>
+    </header>
+
+    <main>
+      <section class="note" aria-label="Convert an amount">
+        <svg class="note-band" data-band viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+        <div class="note-body">
+          <div class="side">
+            <label class="side-label" for="from-amount">You have</label>
+            <input class="amount" id="from-amount" type="text" inputmode="decimal"
+                   autocomplete="off" maxlength="22" value="100" aria-describedby="message">
+            <button class="currency" id="from-currency" type="button" aria-haspopup="dialog"></button>
+          </div>
+
+          <div class="medallion">
+            <svg class="rosette" id="rosette" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+            <button class="swap" id="swap" type="button" aria-label="Swap currencies" title="Swap currencies">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 8.5h15M15 4.5l4 4-4 4M20 15.5H5M9 11.5l-4 4 4 4"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="side side-to">
+            <label class="side-label" for="to-amount">You get</label>
+            <input class="amount" id="to-amount" type="text" inputmode="decimal"
+                   autocomplete="off" maxlength="22" aria-describedby="message">
+            <button class="currency" id="to-currency" type="button" aria-haspopup="dialog"></button>
+          </div>
+        </div>
+
+        <p class="message" id="message" role="alert"></p>
+
+        <div class="rates">
+          <span id="rate-forward"></span>
+          <span id="rate-reverse"></span>
+        </div>
+
+        <svg class="note-band note-band-bottom" data-band viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </section>
+
+      <div class="status" id="status" role="status">
+        <span id="status-text">Loading exchange rates…</span>
+        <button class="text-button" id="retry" type="button" hidden>Try again</button>
+      </div>
+
+      <div class="ledgers">
+        <section class="ledger">
+          <h2 id="table-title">Common amounts</h2>
+          <table aria-labelledby="table-title">
+            <thead>
+              <tr>
+                <th scope="col" id="table-from"></th>
+                <th scope="col" id="table-to"></th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </section>
+
+        <section class="ledger">
+          <h2 id="others-title">In other currencies</h2>
+          <ul class="others" id="others"></ul>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <p>These are reference rates. Banks and card providers usually add their own fee.</p>
+      <p><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p>
+    </footer>
+  </div>
+
+  <dialog class="picker" id="picker" aria-labelledby="picker-title">
+    <div class="picker-head">
+      <h2 id="picker-title">Choose a currency</h2>
+      <button class="text-button" id="picker-close" type="button">Close</button>
+    </div>
+    <label class="visually-hidden" for="picker-search">Search by currency name or code</label>
+    <input class="picker-search" id="picker-search" type="search"
+           placeholder="Search by name or code" autocomplete="off" spellcheck="false">
+    <ul class="picker-list" id="picker-list"></ul>
+    <p class="picker-empty" id="picker-empty" hidden>No currency matches that search. Try a code such as EUR.</p>
+  </dialog>
+
+  <script src="fallback-rates.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
